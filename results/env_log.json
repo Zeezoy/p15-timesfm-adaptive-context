@@ -1,0 +1,46 @@
+{
+  "waktu": "2026-12-08T10:06:19",
+  "python": "3.13.18",
+  "paket": {
+    "timesfm": "1.3.0",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3"
+  },
+  "checkpoint": "google/timesfm-1.0-200m-pytorch",
+  "backend": "cpu",
+  "horizon_H": 96,
+  "context_lengths": [
+    128,
+    256,
+    512
+  ],
+  "dataset": "ETTh1 kolom OT",
+  "dataset_url": "https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv",
+  "split": {
+    "train": [
+      0,
+      8640
+    ],
+    "val": [
+      8640,
+      11520
+    ],
+    "test": [
+      11520,
+      14400
+    ]
+  },
+  "mase_scale": 2.55334063804775,
+  "n_val_origins": 30,
+  "n_test_origins": 30,
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "cpu_count": 2,
+  "torch_threads": 1,
+  "seed": 0,
+  "data_sha256": "6f2ab243c71a0b700f5c2b7db09155b0bdcde1d680f09fd46f2ef1e270dfd303",
+  "n_ulangan_bukti_padding": 10,
+  "mode_instalasi": "ignore-requires-python",
+  "sha256_timesfm_base.py": "ac8b8ce3435b8e1a592cbc38a395b5a32787c8b75be3690eb76493d6674ebf64",
+  "tahap": "2 (hanya validasi)"
+}

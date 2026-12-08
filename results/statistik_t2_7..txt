@@ -1,0 +1,4 @@
+selisih MAE (adaptif - tetap512)  [rata2, CI95 bawah, atas]: (0.0005, -0.5172, 0.6803)
+selisih MAE (adaptif - tetap128)  [rata2, CI95 bawah, atas]: (0.2566, -0.0968, 0.7246)
+acak, 200 seed: 2.6230 ± 0.1761 | adaptif: 2.7635 | rata-rata tiga MAE tetap: 2.6060
+pilihan adaptif = panjang terbaik di titik itu: 36.7% (acak murni ~33,3%)
