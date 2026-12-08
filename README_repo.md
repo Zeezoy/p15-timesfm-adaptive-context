@@ -6,6 +6,18 @@ Proyek Akhir Deep Learning S1 TIF-A, Universitas Brawijaya · Paket **P15 (Times
 
 > **Status:** Tahap 2 (Metode dan Hasil Awal), hanya data **validasi**. Data uji baru dipakai di Tahap 3.
 
+## Repositori dan Versi Kode
+
+**Repository:** https://github.com/Zeezoy/p15-timesfm-adaptive-context
+
+**Branch:** `main`
+
+**Commit acuan laporan Tahap 2:** `bad9b5d88d6422c887ee2442f6853eadd503db31`
+
+**Tanggal commit:** 8 Desember 2026.
+
+Repositori ini berisi notebook eksperimen, implementasi pemilihan panjang riwayat adaptif pada TimesFM, kode program, hasil validasi, log lingkungan, dan gambar pendukung yang digunakan dalam laporan Proyek Akhir Deep Learning Paket P15.
+
 ## Ringkasan
 
 TimesFM v1 biasanya dijalankan dengan riwayat 512 titik. Repo ini menguji apakah **panjang riwayat (128/256/512) dapat dipilih per titik peramalan** dari galat ramalan masa lalu, tanpa mengubah bobot model, dan berapa biayanya.
@@ -15,7 +27,7 @@ TimesFM v1 biasanya dijalankan dengan riwayat 512 titik. Repo ini menguji apakah
 ## Temuan awal (30 titik validasi, ETTh1 kolom OT)
 
 | Strategi | MAE | Total waktu (detik, 30 titik) |
-|---|---|---|
+|---|---:|---:|
 | Tetap 512 (metode asli) | 2,763 | 124,5 |
 | Tetap 128 (terbaik di validasi) | 2,507 | 33,5 |
 | Acak (seed 0) | 2,856 | 66,4 |
@@ -29,19 +41,28 @@ TimesFM v1 biasanya dijalankan dengan riwayat 512 titik. Repo ini menguji apakah
 
 Rincian dan keterbatasan ada di paper (`paper/`).
 
-## Struktur repositori
+## Struktur Repositori
 
-```
+```text
 ├── README.md
 ├── notebooks/
-│   └── P15_TimesFM_Tahap1_final.ipynb   # notebook lengkap, output tersimpan
+│   └── P15_TimesFM_Tahap1_final.ipynb
 ├── src/
-│   ├── sel_tahap2.py                    # sel Tahap 2: bentuk tensor, pemilih, 7 strategi
-│   └── sel_tahap2_lanjutan.py           # statistik berpasangan, kontrol acak, ZIP hasil
-├── results/                             # keluaran CSV, JSON, dan teks
-├── figures/                             # gambar yang dipakai di paper
-└── paper/                               # PDF naskah Tahap 2
+│   ├── sel_tahap2.py
+│   └── sel_tahap2_lanjutan.py
+├── results/
+├── figures/
+└── paper/
 ```
+
+Keterangan:
+
+- `notebooks/P15_TimesFM_Tahap1_final.ipynb`: notebook eksperimen lengkap dengan output tersimpan.
+- `src/sel_tahap2.py`: sel Tahap 2, meliputi bentuk tensor, pemilih, dan tujuh strategi.
+- `src/sel_tahap2_lanjutan.py`: statistik berpasangan, kontrol acak, dan pembuatan ZIP hasil.
+- `results/`: keluaran CSV, JSON, dan teks.
+- `figures/`: gambar yang digunakan dalam paper.
+- `paper/`: PDF naskah Tahap 2.
 
 ### Isi `results/`
 
@@ -59,7 +80,7 @@ Rincian dan keterbatasan ada di paper (`paper/`).
 | `statistik_t2_7.txt` | Bootstrap, kontrol acak 200 seed, akurasi pilihan |
 | `env_log.json` | Versi pustaka, perangkat, hash data |
 
-## Pengaturan eksperimen
+## Pengaturan Eksperimen
 
 | Item | Nilai |
 |---|---|
@@ -75,7 +96,7 @@ Rincian dan keterbatasan ada di paper (`paper/`).
 
 > `timesfm 1.3.0` resmi mendukung Python < 3.12. Di Colab (Python 3.13) paket dipasang dengan `--ignore-requires-python --no-deps`, cara yang **tidak didukung resmi** oleh pengembang. Detailnya ada di paper (Bagian 2.5).
 
-## Cara menjalankan ulang
+## Cara Menjalankan Ulang
 
 Semua dijalankan dalam **satu sesi Colab** (waktu antarsesi berbeda dan tidak boleh dicampur).
 
@@ -84,24 +105,28 @@ Semua dijalankan dalam **satu sesi Colab** (waktu antarsesi berbeda dan tidak bo
 3. Pada sesi yang sama, jalankan sel dari `src/sel_tahap2.py`, lalu `src/sel_tahap2_lanjutan.py`.
 4. Unduh keluaran (sel terakhir membuat `hasil_tahap2.zip`).
 
-Pemasangan pustaka (sel 2 notebook):
+### Pemasangan Pustaka
+
+Jalankan perintah berikut pada sel instalasi notebook:
 
 ```bash
 pip install "timesfm[torch]==1.3.0"
-# jika gagal (Python >= 3.12):
+
+# Jika gagal (Python >= 3.12):
 pip install --ignore-requires-python --no-deps timesfm==1.3.0
+
 pip install einshape utilsforecast huggingface_hub safetensors \
             scikit-learn absl-py typer tqdm pandas matplotlib
 ```
 
 Estimasi waktu di Colab CPU: ±10–15 menit untuk seluruh komputasi, ditambah unduhan bobot sekitar 800 MB saat model pertama dimuat.
 
-## Rujukan kode sumber TimesFM
+## Rujukan Kode Sumber TimesFM
 
-Klaim padding mengacu pada fungsi `_preprocess` di `timesfm_base.py`:
+Klaim padding mengacu pada fungsi `_preprocess` di berkas `timesfm_base.py` pada repositori resmi Google Research TimesFM.
 
-- Berkas dan commit: **[ISI: permalink commit dari GitHub google-research/timesfm]**
-- SHA-256 berkas hasil `pip install`: `ac8b8ce3435b8e1a592cbc38a395b5a32787c8b75be3690eb76493d6674ebf64`
+- **Berkas dan commit:** https://github.com/google-research/timesfm/blob/918df02c9d366b2145bc5876135fa2131d3ed2a6/v1/src/timesfm/timesfm_base.py#L257-L312
+- **SHA-256 berkas:** `ac8b8ce3435b8e1a592cbc38a395b5a32787c8b75be3690eb76493d6674ebf64`
 
 ## Keterbatasan
 
@@ -118,4 +143,4 @@ Kunci τ, jumlah probe, dan K dari validasi lalu uji sekali pada 30 titik uji; p
 - A. Das, W. Kong, R. Sen, Y. Zhou, "A decoder-only foundation model for time-series forecasting," ICML 2024.
 - H. Zhou et al., "Informer: Beyond efficient transformer for long sequence time-series forecasting," AAAI 2021 (dataset ETT).
 - R. J. Hyndman dan A. B. Koehler, "Another look at measures of forecast accuracy," IJF 22(4), 2006 (MASE).
-- Kode TimesFM: https://github.com/google-research/timesfm
+- Google Research, TimesFM: https://github.com/google-research/timesfm
