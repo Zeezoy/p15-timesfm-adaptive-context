@@ -1,0 +1,17 @@
+{
+  "kandidat": {
+    "L_panjang": 256,
+    "a": -2.0,
+    "b": 0.17958207655049047
+  },
+  "utama": {
+    "L_panjang": 256,
+    "a": -2.0,
+    "b": 1000000000.0
+  },
+  "lolos_validasi": false,
+  "mae_val_kandidat": 2.6826962754130363,
+  "mae_val_128": 2.506875908374787,
+  "porsi_panjang_val": 0.43333333333333335,
+  "waktu_kunci": "2026-12-15 11:20:42"
+}

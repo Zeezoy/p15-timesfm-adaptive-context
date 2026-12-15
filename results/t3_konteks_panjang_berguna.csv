@@ -1,0 +1,5 @@
+data,L,berguna,dari,persen
+latih,256,35,84,41.7
+latih,512,38,84,45.2
+validasi,256,14,30,46.7
+validasi,512,12,30,40.0

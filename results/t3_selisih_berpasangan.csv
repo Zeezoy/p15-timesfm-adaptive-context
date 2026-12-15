@@ -1,0 +1,6 @@
+strategi_vs_128,selisih_MAE,CI95_bawah,CI95_atas,lebih_baik,sama,lebih_buruk
+tetap 256,0.1295,-0.061,0.3268,12,0,18
+tetap 512,0.3311,0.159,0.5198,10,0,20
+adaptif 3 probe,0.0139,-0.1144,0.1366,5,19,6
+router utama,0.0,0.0,0.0,0,30,0
+router kandidat,0.0305,-0.0336,0.1144,1,26,3

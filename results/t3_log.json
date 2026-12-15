@@ -1,0 +1,8 @@
+{
+  "torch_threads": 1,
+  "margin": 0.05,
+  "REP": 30,
+  "n_latih": 84,
+  "n_val": 30,
+  "n_uji": 30
+}
