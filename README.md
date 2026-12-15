@@ -10,7 +10,7 @@ Deep Learning S1 TIF-A · Fakultas Ilmu Komputer, Universitas Brawijaya · **Kel
 | Auliya Rahman Ariyanto | Tahap 3: router tanpa probe, uji, biaya layanan, pembahasan, penggabungan laporan |
 
 **Laporan akhir:** `paper/` · **Repositori:** https://github.com/Zeezoy/p15-timesfm-adaptive-context
-**Commit acuan laporan akhir:** `<ISI: hash dari git rev-parse HEAD>` (tag `laporan-akhir`) · **Commit acuan Tahap 2:** `bad9b5d88d6422c887ee2442f6853eadd503db31`
+**Commit acuan laporan akhir:** `247892f49e894de2ef0aed91bea936dff37fe250` (tag `laporan-akhir`) · **Commit acuan Tahap 2:** `bad9b5d88d6422c887ee2442f6853eadd503db31`
 
 ---
 
