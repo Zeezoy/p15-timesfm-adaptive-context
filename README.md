@@ -38,9 +38,9 @@ TimesFM v1 biasanya dijalankan dengan riwayat **512 titik**. Kami menguji apakah
 
 - **Padding.** Model berkonteks 512 yang diberi 128 titik tetap memproses tensor `(32, 512)` dan **tidak lebih cepat** (3,97 s vs 3,99 s). Hanya model yang *dimuat* dengan konteks 128 yang cepat (1,14 s).
 - **Konteks pendek menang.** Tetap **128** memberi MAE terendah: **1,627**, dibanding 256 (1,756) dan 512 (1,958). Selisih 512 terhadap 128 nyata secara statistik (+0,331; selang 95% 0,159 sampai 0,520).
-- **Probe terlalu mahal.** Aturan adaptif 3 probe memberi MAE 1,641 (mengalahkan 512, tidak mengalahkan 128) dengan waktu total **583,5 s, sekitar 20,5× tetap 128**.
-- **Router murah belum informatif.** Dua fitur tanpa probe (0,09 ms) tidak lolos validasi, jadi keputusan akhir tetap 128.
-- **Penghematan bergantung pada batch.** Rasio latency 512 terhadap 128: **1,7×** pada batch 1 dan **3,6×** pada batch 32.
+- **Probe terlalu mahal.** Aturan adaptif 3 probe memberi MAE 1,641 (mengalahkan 512, tidak mengalahkan 128) dengan waktu total **489,7 s, sekitar 20,2× tetap 128**.
+- **Router murah belum informatif.** Dua fitur tanpa probe (0,06 ms) tidak lolos validasi, jadi keputusan akhir tetap 128.
+- **Penghematan bergantung pada batch.** Rasio latency 512 terhadap 128: **1,5×** pada batch 1 dan **3,2×** pada batch 32.
 - **Rekomendasi untuk data dan pengaturan ini:** pakai konteks tetap **128**.
 
 > Pembanding utama adalah tetap 128. Penghematan terhadap tetap 512 saja tidak menjawab pertanyaan penelitian.
@@ -61,7 +61,7 @@ TimesFM v1 biasanya dijalankan dengan riwayat **512 titik**. Kami menguji apakah
 |---|---|---|
 | **H1.** Pada sebagian titik, riwayat 256 berada dalam 1% dari galat terbaik. | ✅ Terdukung | 33,3% titik validasi, 40,0% titik uji |
 | **H2.** Aturan lebih sering memilih riwayat < 512 tanpa menurunkan akurasi berarti. | ⚠️ Terdukung terbatas | Memilih < 512 pada 76,7% titik validasi dan 100% titik uji; MAE uji lebih baik dari 512 (1,641 vs 1,958) tetapi **tidak** lebih baik dari tetap 128 |
-| **H3.** Penghematan bersih baru muncul jika pilihan dipakai ulang beberapa titik. | ✅ Terdukung untuk K = 1 | Total uji 583,5 s vs 101,4 s (tetap 512). Pada validasi, hemat pada K = 15 dan 30 hanya karena semua pilihan kembali ke 128 |
+| **H3.** Penghematan bersih baru muncul jika pilihan dipakai ulang beberapa titik. | ✅ Terdukung untuk K = 1 | Total uji 489,7 s vs 85,9 s (tetap 512). Pada validasi, hemat pada K = 15 dan 30 hanya karena semua pilihan kembali ke 128 |
 
 ---
 
@@ -85,7 +85,7 @@ Metode asli : TimesFM v1 (200M, PyTorch, CPU)  ── riwayat tetap 512
 - **Data:** ETTh1 kolom `OT`, 17.420 baris per jam; pembagian temporal 12/4/4 bulan (latih 0–8640, validasi 8640–11520, uji 11520–14400).
 - **Titik peramalan:** setiap 96 langkah (target tidak tumpang tindih): **84 latih, 30 validasi, 30 uji**.
 - **Metrik:** MAE, MASE (skala 2,5533 = naif musiman m = 24 pada data latih), gap terhadap oracle, selisih berpasangan dengan bootstrap 95%.
-- **Aturan emas:** validasi untuk menetapkan pengaturan, uji dijalankan **sekali** setelah router dikunci (`results/router_terkunci.json` berstempel 14 Des 2026 09:21:49; skor uji disimpan pukul 09:25).
+- **Aturan emas:** validasi untuk menetapkan pengaturan, uji dijalankan **sekali** setelah router dikunci (`results/router_terkunci.json` berstempel 15 Des 2026 11:20:42; router dikunci pada sel T3-3 sebelum data uji dijalankan pada sel T3-4).
 
 ---
 
@@ -120,12 +120,12 @@ Rujukan kode sumber (commit terkunci): [`timesfm_base.py#L257-L312`](https://git
 
 | Strategi | MAE | MASE | Gap oracle | Total (detik) | Pilihan 128/256/512 (%) |
 |---|---:|---:|---:|---:|---|
-| **Tetap 128** | **1,627** | 0,637 | 0,160 | **28,4** | 100/0/0 |
-| Tetap 256 | 1,756 | 0,688 | 0,289 | 51,6 | 0/100/0 |
-| Tetap 512 (asli) | 1,958 | 0,767 | 0,491 | 101,4 | 0/0/100 |
-| Adaptif 3 probe | 1,641 | 0,643 | 0,174 | 583,5 | 63,3/36,7/0 |
-| Router utama | 1,627 | 0,637 | 0,160 | 28,4 | 100/0/0 |
-| Router kandidat | 1,657 | 0,649 | 0,190 | 32,3 | 86,7/13,3/0 |
+| **Tetap 128** | **1,627** | 0,637 | 0,160 | **24,2** | 100/0/0 |
+| Tetap 256 | 1,756 | 0,688 | 0,289 | 44,2 | 0/100/0 |
+| Tetap 512 (asli) | 1,958 | 0,767 | 0,491 | 85,9 | 0/0/100 |
+| Adaptif 3 probe | 1,641 | 0,643 | 0,174 | 489,7 | 63,3/36,7/0 |
+| Router utama | 1,627 | 0,637 | 0,160 | 24,2 | 100/0/0 |
+| Router kandidat | 1,657 | 0,649 | 0,190 | 26,6 | 86,7/13,3/0 |
 | Oracle (diagnostik) | 1,467 | 0,575 | 0 | n/a | 50/36,7/13,3 |
 
 Waktu total memakai `per_core_batch_size = 32` (satu deret dipadding menjadi 32 baris): hanya untuk membandingkan strategi satu sama lain, bukan waktu layanan.
@@ -160,18 +160,18 @@ Seberapa sering konteks panjang berguna (menurunkan MAE ≥ 5% dibanding 128) �
 
 | Konteks | Batch 1 p50 / p95 (s) | Batch 32 p50 / p95 (s) | Batch 32, ms per deret |
 |---|---|---|---:|
-| 128 | 0,142 / 0,155 | 0,882 / 1,377 | 27,6 |
-| 256 | 0,203 / 0,275 | 1,613 / 2,457 | 50,4 |
-| 512 | 0,245 / 0,354 | 3,136 / 4,427 | 98,0 |
+| 128 | 0,154 / 0,184 | 0,834 / 1,007 | 26,1 |
+| 256 | 0,178 / 0,206 | 1,413 / 1,770 | 44,2 |
+| 512 | 0,238 / 0,300 | 2,645 / 3,046 | 82,7 |
 
 | Besaran | Nilai |
 |---|---|
-| Rasio latency 512 : 128 | **1,7×** (batch 1), **3,6×** (batch 32) |
-| Hemat jika 512 → 128 | ≈ 42% (batch 1), ≈ 72% (batch 32) |
-| Satu instance | ≈ 836 MB tambahan, dimuat 3–4 s |
-| Tiga instance sekaligus | ≈ 2.471 MB tambahan, dimuat ≈ 10 s |
-| Waktu router | 0,09 ms (p50), 0,19 ms (p95) |
-| Perkiraan biaya aturan probe per titik | ≈ 1,93 s vs 0,14 s (tetap 128), ≈ 14× (dihitung dari latency, bukan diukur langsung) |
+| Rasio latency 512 : 128 | **1,5×** (batch 1), **3,2×** (batch 32) |
+| Hemat jika 512 → 128 | ≈ 35% (batch 1), ≈ 68% (batch 32) |
+| Satu instance | ≈ 840 MB tambahan, dimuat 1,6–3,8 s |
+| Tiga instance sekaligus | ≈ 2.478 MB tambahan, dimuat 4,5–4,9 s |
+| Waktu router | 0,06 ms (p50), 0,13 ms (p95) |
+| Perkiraan biaya aturan probe per titik | ≈ 1,87 s vs 0,15 s (tetap 128), ≈ 12× (dihitung dari latency, bukan diukur langsung) |
 
 ### 4.4 Hasil pada data validasi (Tahap 2)
 
@@ -245,8 +245,8 @@ Tidak ada penghematan bersih untuk K ≤ 12. Hemat pada K = 15 dan 30 bukan adap
 | Toleransi dan probe | τ 0–10%, 1–3 probe | MAE 2,641–2,929 | Probe lebih banyak tidak membantu |
 | Pemakaian ulang | K = 1–30 | Hemat hanya pada K ≥ 15 | Hemat karena semua titik memakai 128 |
 | Statistik | Selisih berpasangan, bootstrap, acak 200 seed | Adaptif sebanding acak (2,623 ± 0,176) | Pilihan tepat pada 36,7% titik |
-| Router tanpa probe | Fitur siklus dan variasi; 84 titik latih; dikunci sebelum uji | MAE uji 1,627 (utama), 1,657 (kandidat); 0,09 ms | Belum informatif; keputusan akhir tetap 128 |
-| Biaya layanan | Batch 1 dan 32, 30 ulangan, satu thread; muat dan memori | 512 : 128 = 1,7× (batch 1), 3,6× (batch 32) | Penghematan bergantung pada ukuran batch |
+| Router tanpa probe | Fitur siklus dan variasi; 84 titik latih; dikunci sebelum uji | MAE uji 1,627 (utama), 1,657 (kandidat); 0,06 ms | Belum informatif; keputusan akhir tetap 128 |
+| Biaya layanan | Batch 1 dan 32, 30 ulangan, satu thread; muat dan memori | 512 : 128 = 1,5× (batch 1), 3,2× (batch 32) | Penghematan bergantung pada ukuran batch |
 
 ---
 
@@ -261,7 +261,7 @@ Disusun dari panduan eksperimen proyek akhir.
 | Periksa bentuk tensor aktual (padding) untuk 128/256/512 | Bagian 4.1; `results/bentuk_tensor.csv`; Tabel 3 paper |
 | Catat checkpoint, backend, versi, perangkat, pengaturan | Bagian 9; `results/env_log.json`, `results/t3_log.json` |
 | Perbandingan adil: titik peramalan dan pengaturan yang sama | Semua strategi memakai tabel skor (titik, panjang) yang sama |
-| Pisahkan validasi dari uji; pembagian berurutan waktu | Bagian 3; `results/router_terkunci.json` berstempel sebelum `t3_skor_uji.csv` |
+| Pisahkan validasi dari uji; pembagian berurutan waktu | Bagian 3; `waktu_kunci` di `results/router_terkunci.json` (15 Des 2026 11:20:42); sel T3-3 mendahului T3-4 di notebook |
 | Tetap 128/256/512 sebagai tiga pembanding, MAE, MASE, gap oracle | Bagian 4.2; `results/t3_hasil_uji.csv` |
 | Panjang terpilih per waktu | `results/pilihan_per_waktu.csv`, `results/t3_uji_per_titik.csv` |
 | Pemilih tanpa probe tambahan, terkunci sebelum uji; catat jika semua titik 128 | Bagian 4.2 (Router); `results/router_terkunci.json` |
@@ -298,7 +298,7 @@ Disusun dari panduan eksperimen proyek akhir.
 Tanpa menjalankan model (semua angka ada di berkas hasil):
 
 1. Buka `results/t3_hasil_uji.csv` → cocokkan dengan tabel di Bagian 4.2.
-2. Buka `results/router_terkunci.json` → pastikan stempel waktu pengunci lebih awal daripada `results/t3_skor_uji.csv`.
+2. Buka `results/router_terkunci.json` → lihat `waktu_kunci` (15 Des 2026 11:20:42); sel T3-3 (penguncian router) mendahului T3-4 (data uji) di notebook.
 3. Buka `results/t3_latency.csv` dan `results/t3_muat_memori.csv` → cocokkan dengan Bagian 4.3.
 4. Buka `notebooks/P15_TimesFM_Tahap3.ipynb` → keluaran sel tersimpan, bagian Tahap 3 diawali sel `T3-1`.
 
@@ -367,7 +367,7 @@ Estimasi waktu Colab CPU: ±10–15 menit untuk komputasi validasi, ditambah und
 | Pembagian | latih 0–8640, validasi 8640–11520, uji 11520–14400 |
 | Perangkat (validasi) | Google Colab, Intel Xeon 2,20 GHz (2 vCPU), 1 thread torch |
 | Lingkungan (validasi) | Python 3.13.18, torch 2.14.1+cpu, numpy 2.4.6, pandas 2.2.3, `per_core_batch_size = 32`, seed 0 |
-| Perangkat (uji dan biaya) | `<ISI: CPU dan versi Python sesi Tahap 3>` |
+| Perangkat (uji dan biaya) | Google Colab runtime CPU, Python 3.13.18; model CPU pada sesi ini tidak dicatat (sesi baru dengan runtime sama menunjukkan Intel Xeon 2,20 GHz, 2 vCPU) |
 | Rujukan kode sumber | [`timesfm_base.py` @ `918df02c…`](https://github.com/google-research/timesfm/blob/918df02c9d366b2145bc5876135fa2131d3ed2a6/v1/src/timesfm/timesfm_base.py#L257-L312), SHA-256 `ac8b8ce3435b8e1a592cbc38a395b5a32787c8b75be3690eb76493d6674ebf64` |
 
 > **Catatan.** `timesfm 1.3.0` resmi mendukung Python < 3.12. Di Colab (Python 3.13) paket dipasang dengan `--ignore-requires-python --no-deps`, cara yang **tidak didukung resmi** oleh pengembang pustaka.
